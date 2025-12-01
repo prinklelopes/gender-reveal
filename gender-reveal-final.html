@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gender Reveal Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFE5E5 0%, #E5F3FF 50%, #FFF5E5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .bg-shape {
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite ease-in-out;
+            z-index: 0;
+        }
+
+        .bg-shape:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: #FFB6C1;
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-shape:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            background: #B0E0E6;
+            bottom: -50px;
+            right: -50px;
+            animation-delay: 5s;
+        }
+
+        .bg-shape:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            background: #FFDAB9;
+            top: 50%;
+            right: 10%;
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, -30px) rotate(90deg); }
+            50% { transform: translate(-20px, 20px) rotate(180deg); }
+            75% { transform: translate(20px, 30px) rotate(270deg); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            max-width: 650px;
+            width: 100%;
+            padding: 50px;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #F0E6F6;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFB6D9, #B4A5F0, #A8D8EA);
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        h1 {
+            color: #6B5B95;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .clue-number {
+            text-align: center;
+            color: #9B8FB7;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .clue-text {
+            background: linear-gradient(135deg, #FFF5F7 0%, #F0F4FF 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            font-size: 1.15em;
+            line-height: 1.8;
+            color: #5A4A6A;
+            border-left: 5px solid #B4A5F0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .puzzle-area {
+            margin-bottom: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        input[type="text"], input[type="number"], input[type="email"] {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1em;
+            border: 2px solid #E8DFF5;
+            border-radius: 15px;
+            transition: all 0.3s;
+            background: #FAFBFF;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, input[type="email"]:focus {
+            outline: none;
+            border-color: #B4A5F0;
+            background: white;
+            box-shadow: 0 5px 20px rgba(180, 165, 240, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .multiple-choice {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            padding: 18px;
+            font-size: 1.05em;
+            background: white;
+            border: 2px solid #E8DFF5;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(180, 165, 240, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .choice-btn:hover {
+            background: #FFF5F7;
+            border-color: #FFB6D9;
+            transform: translateX(8px);
+            box-shadow: 0 5px 20px rgba(255, 182, 217, 0.3);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.15em;
+            background: linear-gradient(135deg, #FFB6D9, #B4A5F0);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(180, 165, 240, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .submit-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(180, 165, 240, 0.5);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: bounceIn 0.5s;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, #D4F4DD, #B8E6C5);
+            color: #2D5F3F;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #FFE5E5, #FFD1D1);
+            color: #8B3A3A;
+            display: block;
+        }
+
+        .reveal-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .reveal-screen.active {
+            display: block;
+        }
+
+        .reveal-title {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            animation: revealAnimation 1.5s ease;
+            text-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        @keyframes revealAnimation {
+            0% { 
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(10deg);
+            }
+            100% { 
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .reveal-message {
+            font-size: 1.5em;
+            color: #6B5B95;
+            margin-bottom: 20px;
+            animation: fadeIn 2s ease;
+        }
+
+        .parent-info {
+            background: linear-gradient(135deg, #FFF5F7 0%, #F0F4FF 100%);
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 30px;
+            font-size: 1.1em;
+            color: #5A4A6A;
+            line-height: 1.8;
+            animation: fadeInUp 2.5s ease;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            top: -10px;
+            z-index: 1000;
+            animation: confetti-fall linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .start-screen {
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        .start-btn {
+            padding: 20px 45px;
+            font-size: 1.3em;
+            background: linear-gradient(135deg, #FFB6D9, #B4A5F0);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(180, 165, 240, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 12px 35px rgba(180, 165, 240, 0.6);
+        }
+
+        .intro-text {
+            font-size: 1.2em;
+            color: #6B5B95;
+            line-height: 1.8;
+            margin-top: 25px;
+        }
+
+        .name-input-group {
+            margin-top: 30px;
+        }
+
+        .name-input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #6B5B95;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .hearts {
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(1); }
+        }
+
+        .celebration-emoji {
+            display: inline-block;
+            animation: bounce 2s infinite;
+            margin: 0 5px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <h1><span class="hearts">💕</span> Gender Reveal Adventure <span class="hearts">💕</span></h1>
+            <p class="intro-text">
+                Twinkle Twinkle little star, how we wonder what you are?<br><br>
+                Solve the clues, follow the trail,<br>
+A little secret waits without fail…<br>
+Will it be pink or will it be blue?<br>
+Keep playing to find out, just for you!
+            </p>
+            <div class="name-input-group">
+                <label for="participantName">Before we begin, what's your name?</label>
+                <input type="text" id="participantName" placeholder="Enter your name..." required>
+            </div>
+            <button class="start-btn" onclick="startAdventure()">Begin the Adventure <span class="celebration-emoji">🎉</span></button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            
+            <h1 id="mainTitle">Gender Reveal Adventure</h1>
+            <div class="clue-number" id="clueNumber"></div>
+            
+            <div class="clue-text" id="clueText"></div>
+            
+            <div class="puzzle-area" id="puzzleArea"></div>
+            
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <!-- Reveal Screen -->
+        <div id="revealScreen" class="reveal-screen">
+            <div class="reveal-title" id="revealTitle"></div>
+            <div class="reveal-message">A new adventure begins! <span class="celebration-emoji">💕</span></div>
+            <div class="parent-info" id="parentInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CUSTOMIZATION SECTION - EDIT THESE VALUES
+        // ============================================
+        
+        const CONFIG = {
+            // Change to "boy" or "girl"
+            gender: "boy",
+            
+            // Parent information
+            parent1Name: "Prinkle",
+            parent2Name: "Ronald",
+            dueDate: "April 30, 2026",
+            
+            // GOOGLE FORMS INTEGRATION
+            // Step 1: Create a Google Form with these 4 fields (all Short Answer, not required):
+            //   - Participant Name
+            //   - Completion Time
+            //   - Time Taken (Minutes)
+            //   - Gender Revealed
+            //
+            // Step 2: Get pre-filled link and note the entry.XXXXXX values
+            // Step 3: Get form submit URL (ends with /formResponse)
+            // Step 4: Paste the URL below and update entry IDs in submitToGoogleForm()
+            
+            googleFormUrl: "https://docs.google.com/forms/u/0/d/e/1FAIpQLSdx_cxgX-7r_q8A_3A5IC9mA3oUNgqkv77wQIHfQgtbro9mdA/formResponse", // Example: "https://docs.google.com/forms/u/0/d/e/1FAIpQLSc.../formResponse"
+            
+            // If you want to track this for your own reference
+            notificationEmail: "lopesprinkle@gmail.com"
+        };
+
+        const clues = [
+            {   id: "clue1_weeks",
+                clue: `${CONFIG.parent1Name} and ${CONFIG.parent2Name} are so excited! A baby takes about 9 months to grow. How many weeks is that approximately? (Multiply 9 by 4)`,
+                type: "number",
+                answers: ["36", "36 weeks", "thirty-six"],
+                hint: "9 months × 4 weeks = ?"
+            },
+            {   id: "clue2_college",
+                clue: `Where did ${CONFIG.parent1Name} and ${CONFIG.parent2Name} study together? Which college in Vasai?`,
+                type: "text",
+                answers: ["TB", "Thomas Baptista", "TB college", "Thomas Baptista college"],
+                hint: "One in Papdy Vasai"
+            },
+            {   id: "clue3_bday",
+                clue: "What is Jaden's birthday month?",
+                type: "multiple",
+                choices: ["January", "February", "March", "April","May","June","July","August","September","October","November","December"],
+                correct: 5
+            },
+            {   id: "clue4_date",
+                clue: `Which month did ${CONFIG.parent1Name} and ${CONFIG.parent2Name} get married? (Answer in number, e.g., 1 for January)`,
+                type: "text",
+                answers: ["1", "one", "January", "Jan"],
+                hint: "First month of the year"
+            },
+            {   id: "clue5_vacation",
+                clue: "Where did the family go for their last vacation?",
+                type: "text",
+                answers: ["Europe", "Spain"],
+                hint: "Sun, fun and lots of memories."
+            },
+            {   id: "clue6_final",
+                clue: `Our little one is expected to arrive around ${CONFIG.dueDate}. All the clues have led you here,the moment's close, the surprise is near.A tiny miracle is on the way — Can you guess if it's a boy or a girl today?`,
+                type: "text",
+                answers: ["boy","girl"],
+                hint: "Haha, you'll find out soon!"
+            }
+        ];
+
+        // ============================================
+        // END OF CUSTOMIZATION SECTION
+        // ============================================
+
+        let currentClue = 0;
+        let participantName = "";
+        let startTime = null;
+        let completionTime = null;
+        let clueResponses = {};
+
+        function normalizeAnswer(answer) {
+            return answer.toString().toLowerCase().trim().replace(/\s+/g, ' ');
+        }
+
+        function startAdventure() {
+            const nameInput = document.getElementById('participantName');
+            participantName = nameInput.value.trim();
+            
+            if (!participantName) {
+                alert('Please enter your name to continue! 😊');
+                nameInput.focus();
+                return;
+            }
+            
+            startTime = new Date();
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            loadClue();
+        }
+
+        function loadClue() {
+            if (currentClue >= clues.length) {
+                showReveal();
+                return;
+            }
+
+            const clue = clues[currentClue];
+            const progress = ((currentClue) / clues.length) * 100;
+            
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('clueNumber').textContent = `Clue ${currentClue + 1} of ${clues.length}`;
+            document.getElementById('clueText').textContent = clue.clue;
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('feedback').className = 'feedback';
+
+            const puzzleArea = document.getElementById('puzzleArea');
+            puzzleArea.innerHTML = '';
+
+            if (clue.type === 'number' || clue.type === 'text') {
+                const input = document.createElement('input');
+                input.type = clue.type === 'number' ? 'text' : 'text';
+                input.placeholder = 'Enter your answer...';
+                input.id = 'answerInput';
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') checkAnswer();
+                });
+                
+                const button = document.createElement('button');
+                button.className = 'submit-btn';
+                button.textContent = 'Submit Answer ✨';
+                button.onclick = checkAnswer;
+                
+                puzzleArea.appendChild(input);
+                puzzleArea.appendChild(button);
+                
+                setTimeout(() => input.focus(), 100);
+            } else if (clue.type === 'multiple') {
+                const choicesDiv = document.createElement('div');
+                choicesDiv.className = 'multiple-choice';
+                
+                clue.choices.forEach((choice, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-btn';
+                    button.textContent = choice;
+                    button.onclick = () => checkMultipleChoice(index);
+                    choicesDiv.appendChild(button);
+                });
+                
+                puzzleArea.appendChild(choicesDiv);
+            }
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('answerInput');
+            const userAnswer = normalizeAnswer(input.value);
+            const clue = clues[currentClue];
+            const feedback = document.getElementById('feedback');
+
+            // Check if user answer matches any of the acceptable answers
+            const isCorrect = clue.answers.some(answer => 
+                normalizeAnswer(answer) === userAnswer || 
+                normalizeAnswer(answer).includes(userAnswer) ||
+                userAnswer.includes(normalizeAnswer(answer))
+            );
+
+            if (isCorrect) {
+                clueResponses[clues[currentClue].id] = userAnswer;
+                feedback.textContent = '🎉 Correct! Moving to the next clue...';
+                feedback.className = 'feedback correct';
+                
+                setTimeout(() => {
+                    currentClue++;
+                    loadClue();
+                }, 1500);
+            } else {
+                feedback.textContent = '❌ Not quite right. Try again! Hint: ' + clue.hint;
+                feedback.className = 'feedback incorrect';
+            }
+        }
+
+        function checkMultipleChoice(selectedIndex) {
+            const correctIndex = clues[currentClue].correct;
+            const feedback = document.getElementById('feedback');
+
+            if (selectedIndex === correctIndex) {
+                clueResponses[clues[currentClue].id] = clues[currentClue].choices[selectedIndex];
+                feedback.textContent = '🎉 Correct! Moving to the next clue...';
+                feedback.className = 'feedback correct';
+                
+                setTimeout(() => {
+                    currentClue++;
+                    loadClue();
+                }, 1500);
+            } else {
+                feedback.textContent = '❌ Not quite right. Try another answer!';
+                feedback.className = 'feedback incorrect';
+            }
+        }
+
+        function showReveal() {
+            completionTime = new Date();
+            const timeTaken = Math.round((completionTime - startTime) / 1000 / 60); // minutes
+            
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('revealScreen').classList.add('active');
+            
+            const revealTitle = document.getElementById('revealTitle');
+            const parentInfo = document.getElementById('parentInfo');
+            
+            if (CONFIG.gender.toLowerCase() === 'boy') {
+                revealTitle.innerHTML = "It's a Boy! <span class='celebration-emoji'>💙</span>";
+                revealTitle.style.color = '#A8D8EA';
+                document.body.style.background = 'linear-gradient(135deg, #E5F3FF 0%, #D4E7F5 50%, #C8E6F5 100%)';
+            } else {
+                revealTitle.innerHTML = "It's a Girl! <span class='celebration-emoji'>💗</span>";
+                revealTitle.style.color = '#FFB6D9';
+                document.body.style.background = 'linear-gradient(135deg, #FFE5F0 0%, #FFD4E5 50%, #FFC8E0 100%)';
+            }
+            
+            parentInfo.innerHTML = `
+                <strong>${CONFIG.parent1Name} & ${CONFIG.parent2Name}</strong><br>
+                are thrilled to welcome their baby ${CONFIG.gender}!<br><br>
+                <em>Expected arrival: ${CONFIG.dueDate}</em>
+            `;
+            
+            createConfetti();
+            sendNotification(timeTaken);
+        }
+
+        function createConfetti() {
+            const colors = CONFIG.gender.toLowerCase() === 'boy' 
+                ? ['#A8D8EA', '#B4D7E8', '#87CEEB', '#C8E6F5']
+                : ['#FFB6D9', '#FFC8E0', '#FFD4E5', '#FFB6C1'];
+            
+            for (let i = 0; i < 200; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    confetti.style.width = (Math.random() * 8 + 8) + 'px';
+                    confetti.style.height = confetti.style.width;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 25);
+            }
+        }
+
+        function sendNotification(timeTaken) {
+            const completionData = {
+                participantName: participantName,
+                completionTime: completionTime.toLocaleString(),
+                timeTakenMinutes: timeTaken.toString(),
+                gender: CONFIG.gender,
+                clueResponses: clueResponses 
+            };
+
+            // Always log to console for debugging
+            console.log('🎉 COMPLETION NOTIFICATION:');
+            console.log('Participant:', completionData.participantName);
+            console.log('Completed at:', completionData.completionTime);
+            console.log('Time taken:', completionData.timeTakenMinutes, 'minutes');
+            console.log('Gender revealed:', completionData.gender);
+            console.log('Clue Responses:', completionData.clueResponses); 
+
+            // Submit to Google Form if configured
+            if (CONFIG.googleFormUrl) {
+                submitToGoogleForm(completionData);
+            } else {
+                console.log('ℹ️ Google Form not configured. Set googleFormUrl in CONFIG to enable notifications.');
+            }
+        }
+
+        function submitToGoogleForm(data) {
+            // TO SET UP GOOGLE FORMS INTEGRATION:
+            // 1. Create a Google Form with 4 "Short Answer" fields (not required):
+            //    - Participant Name
+            //    - Completion Time
+            //    - Time Taken (Minutes)
+            //    - Gender Revealed
+            //
+            // 2. Click "Get pre-filled link", fill dummy data, copy the link
+            //
+            // 3. From that link, note down the entry IDs (they look like entry.123456789)
+            //
+            // 4. Replace the entry IDs below with YOUR entry IDs
+            //
+            // 5. Get your form's submit URL (should end with /formResponse)
+            //    and paste it in the CONFIG.googleFormUrl above
+            
+            const formData = new FormData();
+            
+            // REPLACE THESE WITH YOUR ACTUAL ENTRY IDs FROM GOOGLE FORM
+            // Example: If your form has entry.987654321 for "Participant Name", 
+            // change the line below to: formData.append('entry.987654321', data.participantName);
+            
+            formData.append('entry.2021055100', data.participantName);        // ← Replace entry ID
+            formData.append('entry.1292739009', data.completionTime);         // ← Replace entry ID
+            formData.append('entry.178695146', data.timeTakenMinutes);       // ← Replace entry ID
+            formData.append('entry.1335418173', data.gender);                 // ← Replace entry ID
+
+            // https://docs.google.com/forms/d/e/1FAIpQLSdx_cxgX-7r_q8A_3A5IC9mA3oUNgqkv77wQIHfQgtbro9mdA/viewform?usp=pp_url&entry.2021055100=Prinkle&entry.1292739009=2&entry.178695146=3&entry.1335418173=3&entry.245588401=36&entry.2063592549=tb&entry.668091652=june&entry.1219037503=jan&entry.119245000=spain&entry.1566536586=boy
+
+            formData.append('entry.245588401', data.clueResponses.clue1_weeks || 'N/A');
+            formData.append('entry.2063592549', data.clueResponses.clue2_college || 'N/A');
+            formData.append('entry.668091652', data.clueResponses.clue3_bday || 'N/A');
+            formData.append('entry.1219037503', data.clueResponses.clue4_date || 'N/A');
+            formData.append('entry.119245000', data.clueResponses.clue5_vacation || 'N/A');
+            formData.append('entry.1566536586', data.clueResponses.clue6_final || 'N/A');
+                        
+            fetch(CONFIG.googleFormUrl, {
+                method: 'POST',
+                mode: 'no-cors', // This prevents CORS errors but means we won't get a response
+                body: formData
+            }).then(() => {
+                console.log('✅ Data submitted to Google Form successfully!');
+            }).catch((error) => {
+                console.log('ℹ️ Form submission completed (no-cors mode - this is normal)');
+            });
+        }
+    </script>
+</body>
+</html>
